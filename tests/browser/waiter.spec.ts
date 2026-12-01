@@ -76,7 +76,7 @@ test('заказ с несколькими гостями, модификато�
   await sizes.getByRole('button', { name: /^350 мл/ }).click()
   await chooseLatteModifiers(page)
   await product.getByRole('button', { name: 'Увеличить количество' }).click()
-  await expect(product.getByRole('button', { name: /Добавить.*440/ })).toBeEnabled()
+  await expect(product.getByRole('button', { name: /^Пропустить и добавить.*440/ })).toBeEnabled()
   await expect(product.getByLabel('Количество', { exact: true })).toHaveValue('2')
   const comment = product.getByRole('textbox', { name: /Комментарий/ })
   await comment.focus()
@@ -91,7 +91,8 @@ test('заказ с несколькими гостями, модификато�
   await expect(page.getByText(/Ваниль/).first()).toBeVisible()
   await expect(page.getByText('Подать вместе', { exact: true })).toBeVisible()
 
-  await addProduct(page, 'Чизкейк', 2)
+  await addProduct(page, 'Чизкейк', 2, 'Подать без соуса')
+  await expect(page.getByText('Подать без соуса', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: /Латте/ }).click()
   await product.getByRole('combobox', { name: 'Гость', exact: true }).selectOption({ label: 'Гость 3' })
   await product.getByRole('button', { name: /^Сохранить/ }).click()

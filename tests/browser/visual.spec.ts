@@ -59,7 +59,7 @@ for (const size of sizes) {
     await save(page, '05-categories')
     await configureProduct(page, 'Латте')
     await chooseLatteModifiers(page)
-    const add = page.getByRole('dialog').getByRole('button', { name: /^Добавить/ })
+    const add = page.getByRole('dialog').getByRole('button', { name: /^Пропустить и добавить/ })
     await expect(add).toBeInViewport({ ratio: 0.95 })
     await save(page, '06-product')
     await page.getByRole('dialog').getByRole('button', { name: 'Закрыть', exact: true }).click()

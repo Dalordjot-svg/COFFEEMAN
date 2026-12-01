@@ -831,17 +831,11 @@ function Catalog({ state, user, execute, simple, navigate, order, screen }: Orde
     setCustomName(name.slice(0, 80));
   };
 
-  const chooseProduct = async (entry: Product) => {
+  const chooseProduct = (id: string) => {
     searchField.current?.blur();
     mutation.clearError();
-    if (entry.sizes?.length || entry.modifierIds?.length) {
-      setProductId(entry.id);
-      return;
-    }
-    const command: Command = {
-      type: 'addItem', orderId: order.id, guestId: screen.guestId, itemId: newId(), productId: entry.id, quantity: 1,
-    };
-    if (await mutation.perform(command)) setAdded(entry.name + ' · добавлено');
+    setAdded('');
+    setProductId(id);
   };
 
   return (
@@ -867,7 +861,7 @@ function Catalog({ state, user, execute, simple, navigate, order, screen }: Orde
           {products.map((entry) => {
             const out = stockStatus(state, entry.id) === 'out';
             return <button type="button" className="order-product" key={entry.id} disabled={out || mutation.busy}
-              onClick={() => { void chooseProduct(entry); }}>
+              onClick={() => chooseProduct(entry.id)}>
               {!simple && <ProductImage product={entry} compact />}
               <span className="order-product-info"><strong>{entry.name}</strong><small>{out ? 'В стоп-листе' : formatCurrency(entry.price)}</small></span>
             </button>;
@@ -963,6 +957,8 @@ function ProductForm({ product, state, order, guestId, item, busy, error, submit
   const [options, setOptions] = useState(item?.optionIds ?? []);
   const [quantity, setQuantity] = useState(item?.quantity ?? 1);
   const [comment, setComment] = useState(item?.comment ?? '');
+  const note = comment.trim();
+  const submitLabel = item ? 'Сохранить' : note ? 'Добавить с комментарием' : 'Пропустить и добавить';
   const [customSyrup,setCustomSyrup] = useState(item?.options.find(option => option.name.startsWith('Свой сироп: '))?.name.slice(12) ?? '');
   const [showCustomSyrup,setShowCustomSyrup] = useState(Boolean(customSyrup));
   const [destination, setDestination] = useState(guestId);
@@ -993,7 +989,7 @@ function ProductForm({ product, state, order, guestId, item, busy, error, submit
     <form className="order-sheet-content order-product-form" onSubmit={(event) => {
       event.preventDefault();
       if (canSave && !busy) void submit({
-        quantity, ...(sizeId ? { sizeId } : {}), optionIds: chosenOptions.map((option) => option.id), customSyrup: showCustomSyrup ? customSyrup.trim() : '', comment: comment.trim(), guestId: destination,
+        quantity, ...(sizeId ? { sizeId } : {}), optionIds: chosenOptions.map((option) => option.id), customSyrup: showCustomSyrup ? customSyrup.trim() : '', comment: note, guestId: destination,
       });
     }}>
       <div className="order-product-preview">
@@ -1068,7 +1064,7 @@ function ProductForm({ product, state, order, guestId, item, busy, error, submit
       {!canOrder && <p className="order-sheet-caption order-danger">Позиция в стоп-листе</p>}
       <FormError text={error} />
       <div className="order-product-actions">
-        <button type="submit" className="primary" disabled={busy || !canSave}>{item ? 'Сохранить' : 'Добавить'} — {formatCurrency((selectedPrice + extraPrice) * quantity)}</button>
+        <button type="submit" className="primary" disabled={busy || !canSave}>{submitLabel} — {formatCurrency((selectedPrice + extraPrice) * quantity)}</button>
         {remove && <button type="button" className="secondary order-danger" disabled={busy} onClick={remove}>{item?.status === 'draft' ? 'Удалить позицию' : 'Отменить позицию'}</button>}
       </div>
     </form>

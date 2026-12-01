@@ -59,10 +59,12 @@ export async function chooseLatteModifiers(page: Page) {
   await product.getByRole('button', { name: /^Ваниль/ }).click()
 }
 
-export async function addProduct(page: Page, name: string, guest = 1) {
+export async function addProduct(page: Page, name: string, guest = 1, comment = '') {
   await openCatalog(page, guest)
-  await page.getByRole('searchbox', { name: 'Поиск позиций' }).fill(name)
-  await page.getByRole('button', { name: new RegExp(name) }).click()
+  await configureProduct(page, name)
+  const product = page.getByRole('dialog')
+  if (comment) await product.getByRole('textbox', { name: 'Комментарий к блюду' }).fill(comment)
+  await product.getByRole('button', { name: comment ? /^Добавить с комментарием/ : /^Пропустить и добавить/ }).click()
   await expect(page.getByRole('status').filter({ hasText: /добавлено/ })).toBeVisible()
   await page.getByRole('button', { name: 'Закрыть меню', exact: true }).click()
   await expect(page.getByRole('button', { name: new RegExp(name) })).toBeVisible()

@@ -32,6 +32,7 @@ test('упрощённый режим сохраняется и позволяе
   await expect(item).toBeVisible()
   await expect(item.locator('.order-product-image')).toHaveCount(0)
   await item.click()
+  await page.getByRole('button', { name: /^Пропустить и добавить/ }).click()
   await page.getByRole('button', { name: 'Закрыть меню' }).click()
   await page.getByRole('button', { name: 'Отправить на кухню' }).click()
   await page.getByRole('button', { name: 'Готово: Чизкейк' }).click()
