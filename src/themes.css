@@ -97,7 +97,7 @@
   background: color-mix(in srgb, var(--green) 14%, var(--panel));
 }
 
-:root:is([data-theme="light"], [data-theme="winter"]) :is(.toast, .order-swipe, .install-illustration, .order-choice[aria-pressed="true"]) {
+:root:is([data-theme="light"], [data-theme="winter"]) :is(.toast, .order-swipe, .install-illustration) {
   background: var(--theme-blue-tint);
 }
 

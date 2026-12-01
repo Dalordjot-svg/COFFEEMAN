@@ -597,28 +597,43 @@ html:has(.order-sheet[open]) { overflow: hidden; }
 .order-product-copy strong { font-size: 19px; font-weight: 720; }
 .order-product-copy > span { color: var(--order-muted); font-size: 12px; overflow-wrap: anywhere; }
 .order-product-copy .order-stepper { margin-top: 2px; max-width: 205px; }
-.order-config {
-  background: var(--order-surface);
-  border: 1px solid var(--order-edge);
-  border-radius: 12px;
+.order-product-form {
+  --order-control-border: color-mix(in srgb, var(--order-ink) 24%, var(--order-edge));
+  --order-selected-fill: color-mix(in srgb, var(--order-accent) 17%, var(--order-surface));
+}
+.order-config { display: grid; gap: 7px; }
+.order-config-group {
+  background: var(--order-raised);
+  border: 1px solid var(--order-control-border);
+  border-radius: 13px;
   overflow: hidden;
 }
-.order-config > * + * { border-top: 1px solid var(--order-edge); }
+.order-config-group:has(.order-config-row[aria-expanded="true"]), .order-description[open] {
+  border-color: var(--order-accent);
+}
 .order-config-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 42px;
+  gap: 9px;
+  min-height: 51px;
   width: 100%;
-  padding: 7px 10px;
+  padding: 8px 12px;
   color: var(--order-ink);
   text-align: start;
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 650;
 }
 .order-config-row > span:first-child { flex: 1; overflow-wrap: anywhere; }
-.order-config-row > small { flex: 0 1 auto; max-width: 55%; color: var(--order-muted); text-align: end; overflow-wrap: anywhere; }
+.order-config-row > small { flex: 0 1 auto; max-width: 48%; color: var(--order-muted); font-size: 13px; text-align: end; overflow-wrap: anywhere; }
 .order-config-row > svg { color: var(--order-accent); transition: transform 180ms ease; }
-.order-config-row[aria-expanded="true"] > svg { transform: rotate(90deg); }
+.order-config-row[data-missing="true"] > small { color: var(--order-accent); }
+.order-config-row[aria-expanded="true"], .order-description[open] > summary { background: var(--order-selected-fill); }
+.order-config-row[aria-expanded="true"] > svg, .order-description[open] > summary > svg { transform: rotate(90deg); }
+.order-screen .order-config-row:focus-visible, .order-screen .order-choice:focus-visible { outline-offset: -3px; }
+.order-description > summary { list-style: none; cursor: pointer; touch-action: manipulation; }
+.order-description > summary::-webkit-details-marker { display: none; }
+.order-description > p { padding: 10px 12px 12px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.order-custom-syrup-field { padding: 0 11px 11px; }
 .order-config-switch {
   flex: 0 0 35px;
   height: 21px;
@@ -639,29 +654,27 @@ html:has(.order-sheet[open]) { overflow: hidden; }
 }
 .order-config-row[aria-checked="true"] .order-config-switch { background: var(--blue-fill, #2869e8); }
 .order-config-row[aria-checked="true"] .order-config-switch::after { translate: 14px 0; }
-.order-product-options:not([hidden]) { display: grid; min-width: 0; padding: 0 7px 7px; }
+.order-product-options:not([hidden]) { display: grid; min-width: 0; gap: 6px; padding: 7px; }
 .order-choice {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
-  min-height: 40px;
+  gap: 8px;
+  min-height: 48px;
   min-width: 0;
-  padding: 7px 10px;
-  border: 1px solid var(--order-edge);
+  padding: 8px 11px;
+  border: 1px solid var(--order-control-border);
+  border-radius: 10px;
   background: var(--order-surface);
   color: var(--order-ink);
-  font-size: 14px;
+  font-size: 15px;
   text-align: start;
 }
 .order-choice span { flex: 1; overflow-wrap: anywhere; }
-.order-choice:first-of-type { border-radius: 10px 10px 0 0; }
-.order-choice:last-of-type { border-radius: 0 0 10px 10px; }
-.order-choice:only-of-type { border-radius: 10px; }
-.order-choice + .order-choice { border-top: 0; }
-.order-choice > small { font-size: 12px; text-align: end; color: var(--order-muted); }
-.order-choice > svg { color: #75a6ff; flex: none; }
-.order-choice[aria-pressed="true"] { background: #292f41; }
+.order-choice > small { font-size: 13px; text-align: end; color: var(--order-muted); font-variant-numeric: tabular-nums; }
+.order-choice > svg { color: var(--order-accent); flex: none; }
+.order-choice[aria-pressed="true"] { background: var(--order-selected-fill); border-color: var(--order-accent); font-weight: 680; }
+.order-product-form .order-comment > textarea { border-color: var(--order-control-border); }
 .order-modifiers { display: grid; gap: 8px; }
 .order-modifiers > h3 { margin: 0; font-size: 15px; font-weight: 660; }
 .order-product-actions {

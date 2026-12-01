@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useId, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from 'react'
 import {
   Activity, Archive, ArrowLeft, Check, ChevronRight,
   ClipboardList, Coffee, Copy, Download, History, Image as ImageIcon, LayoutGrid,
@@ -11,7 +11,7 @@ import {
   type Category, type Command, type Hall, type Modifier, type Order, type PriceOption, type Product,
   type Session, type Settings, type State, type Table, type User,
 } from './domain'
-import { previewMenuImport } from './menu-import'
+import { MAX_MENU_IMPORT_PRODUCTS, previewMenuImport } from './menu-import'
 import menuImportGuide from './menu-import-instructions.txt?url'
 import menuImportText from './menu-import-instructions.txt?raw'
 import './admin.css'
@@ -275,12 +275,11 @@ function MenuImport({ state, execute }: { state: State; execute: Props['execute'
   const [working, setWorking] = useState(false)
   const [failure, setFailure] = useState('')
   const [imported, setImported] = useState<ReturnType<typeof previewMenuImport>>()
-  let preview: ReturnType<typeof previewMenuImport> | undefined
-  let invalid = ''
-  if (checked && !imported) {
-    try { preview = previewMenuImport(state, json) }
-    catch (error) { invalid = message(error) }
-  }
+  const { preview, invalid } = useMemo(() => {
+    if (!checked || imported) return {}
+    try { return { preview: previewMenuImport(state, json) } }
+    catch (error) { return { invalid: message(error) } }
+  }, [checked, imported, state, json])
 
   async function submitImport() {
     if (working || !preview || (!preview.categoryCount && !preview.productCount)) return
@@ -315,7 +314,7 @@ function MenuImport({ state, execute }: { state: State; execute: Props['execute'
       }}><Copy size={18} />Копировать инструкцию</button>
       {copyStatus && <p className="admin-hint" role="status">{copyStatus}</p>}
     </>}
-    <p className="admin-hint">Передайте ИИ инструкцию и исходное меню. Вставьте полученный JSON и проверьте, какие позиции добавятся.</p>
+    <p className="admin-hint">Вставьте массив товаров или объект меню с полем products. За один раз можно импортировать до {MAX_MENU_IMPORT_PRODUCTS} позиций.</p>
     <Field label="JSON меню"><textarea rows={7} value={json} spellCheck={false} autoCapitalize="off" disabled={working}
       onChange={event => { setJson(event.target.value); setChecked(false); setFailure(''); setImported(undefined) }} /></Field>
     <button type="button" className="secondary" disabled={working || !json.trim()} onClick={() => {

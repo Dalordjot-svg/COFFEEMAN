@@ -17,7 +17,8 @@ export class MenuImportError extends Error {
 }
 
 const MAX_ROWS = 100
-const MAX_BYTES = 120_000
+export const MAX_MENU_IMPORT_PRODUCTS = 500
+export const MAX_MENU_IMPORT_BYTES = 2_000_000
 const DEFAULT_COLOR = '#53637f'
 
 function row(value: unknown, label: string): Row {
@@ -27,9 +28,9 @@ function row(value: unknown, label: string): Row {
   return value as Row
 }
 
-function list(value: unknown, label: string): unknown[] {
-  if (!Array.isArray(value) || value.length > MAX_ROWS) {
-    throw new MenuImportError(`${label}: ожидается массив до ${MAX_ROWS} записей`)
+function list(value: unknown, label: string, limit = MAX_ROWS): unknown[] {
+  if (!Array.isArray(value) || value.length > limit) {
+    throw new MenuImportError(`${label}: ожидается массив до ${limit} записей`)
   }
   return value
 }
@@ -72,8 +73,8 @@ function image(value: unknown, label: string): string {
 }
 
 function parse(text: string) {
-  if (typeof text !== 'string' || text.length > MAX_BYTES || new TextEncoder().encode(text).length > MAX_BYTES) {
-    throw new MenuImportError('Размер JSON превышает 120 КБ')
+  if (typeof text !== 'string' || text.length > MAX_MENU_IMPORT_BYTES || new TextEncoder().encode(text).length > MAX_MENU_IMPORT_BYTES) {
+    throw new MenuImportError('Размер JSON превышает 2 МБ')
   }
   const trimmed = text.trim()
   if (!trimmed) throw new MenuImportError('Вставьте JSON меню')
@@ -84,10 +85,10 @@ function parse(text: string) {
   } catch {
     throw new MenuImportError('Не удалось прочитать JSON. Проверьте кавычки, запятые и скобки')
   }
-  const payload = row(data, 'Меню')
+  const payload = Array.isArray(data) ? { products: data } : row(data, 'Меню')
   checkFields(payload, ['categories', 'products', 'modifiers'], 'Меню')
   const categories = list(payload.categories ?? [], 'Категории')
-  const products = list(payload.products ?? [], 'Товары')
+  const products = list(payload.products ?? [], 'Товары', MAX_MENU_IMPORT_PRODUCTS)
   if (!categories.length && !products.length) throw new MenuImportError('Добавьте хотя бы одну категорию или товар')
   return { categories, products, modifiers: list(payload.modifiers ?? [], 'Модификаторы') }
 }

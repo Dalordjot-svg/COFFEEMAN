@@ -1005,16 +1005,19 @@ function ProductForm({ product, state, order, guestId, item, busy, error, submit
           <Stepper value={quantity} onChange={setQuantity} label="Количество" max={Math.max(1, Math.min(999, available ?? 999))} />
         </div>
       </div>
-      {!simple && product.description && <p className="order-sheet-caption">{product.description}</p>}
-      {sizes.length > 0 && <div className="order-config">
+      {!simple && product.description && <details className="order-config-group order-description">
+        <summary className="order-config-row"><span>Описание блюда</span><ChevronRight size={18} aria-hidden="true" /></summary>
+        <p>{product.description}</p>
+      </details>}
+      {sizes.length > 0 && <div className="order-config-group">
         <button type="button" className="order-config-row" aria-expanded={expanded === 'size'} aria-controls={controlsId + '-size'}
           onClick={() => toggleOptions('size')}>
-          <span>Размер или объём</span><small>{size?.name ?? 'Выбрать'}</small><ChevronRight size={15} />
+          <span>Размер или объём</span><small>{size?.name ?? 'Выбрать'}</small><ChevronRight size={18} aria-hidden="true" />
         </button>
         <div id={controlsId + '-size'} className="order-product-options" role="group" aria-label="Доступные размеры" hidden={expanded !== 'size'}>
           {sizes.map((entry) => <button type="button" className="order-choice" key={entry.id} aria-pressed={entry.id === sizeId}
             onClick={() => { setSizeId(entry.id); setExpanded(null); }}>
-            <span>{entry.name}</span><small>{formatCurrency(entry.price)}</small>{entry.id === sizeId && <Check size={16} />}
+            <span>{entry.name}</span><small>{formatCurrency(entry.price)}</small>{entry.id === sizeId && <Check size={18} aria-hidden="true" />}
           </button>)}
         </div>
       </div>}
@@ -1025,34 +1028,41 @@ function ProductForm({ product, state, order, guestId, item, busy, error, submit
             const only = group.options.length === 1 ? group.options[0] : null;
             const summary = group.options.filter((entry) => options.includes(entry.id)).map((entry) =>
               entry.name + (entry.price ? ' +' + formatCurrency(entry.price) : '')).join(', ');
-            if (only && !group.required) return <button
-              type="button" className="order-config-row" key={group.id} role="switch" aria-label={group.name}
+            if (only && !group.required) return <div className="order-config-group" key={group.id}><button
+              type="button" className="order-config-row" role="switch" aria-label={group.name}
               aria-checked={options.includes(only.id)} onClick={() => chooseOption(group, only.id)}
-            ><span>{group.name}</span>{only.price > 0 && <small>+{formatCurrency(only.price)}</small>}<span className="order-config-switch" aria-hidden="true" /></button>;
+            ><span>{group.name}</span>{only.price > 0 && <small>+{formatCurrency(only.price)}</small>}<span className="order-config-switch" aria-hidden="true" /></button></div>;
             return <div className="order-config-group" key={group.id}>
               <button type="button" className="order-config-row" aria-expanded={expanded === group.id} aria-controls={controlsId + '-' + group.id}
-                onClick={() => toggleOptions(group.id)}>
-                <span>{group.name}</span><small>{summary || (group.required ? 'Выбрать' : 'Без добавки')}</small><ChevronRight size={15} />
+                data-missing={group.required && !summary} onClick={() => toggleOptions(group.id)}>
+                <span>{group.name}</span><small>{summary || (group.required ? 'Выбрать' : 'Без добавки')}</small><ChevronRight size={18} aria-hidden="true" />
               </button>
               <div id={controlsId + '-' + group.id} className="order-product-options" role="group" aria-label={group.name} hidden={expanded !== group.id}>
                 {group.options.map((entry) => <button type="button" className="order-choice" key={entry.id} aria-pressed={options.includes(entry.id)}
                   onClick={() => chooseOption(group, entry.id)}>
                   <span>{entry.name}</span>{entry.price !== 0 && <small>{entry.price > 0 ? '+' : ''}{formatCurrency(entry.price)}</small>}
-                  {options.includes(entry.id) && <Check size={16} />}
+                  {options.includes(entry.id) && <Check size={18} aria-hidden="true" />}
                 </button>)}
               </div>
             </div>;
           })}
         </div>
       </div>}
-      {groups.some(group => /сироп/i.test(group.name)) && <div className="order-config"><button type="button" className="order-config-row" onClick={() => setShowCustomSyrup(v => !v)} aria-expanded={showCustomSyrup}><span>{showCustomSyrup ? 'Убрать свой сироп' : '+ Свой сироп'}</span><small>60 ₽</small></button>{showCustomSyrup && <label className="order-field">Название сиропа<input value={customSyrup} maxLength={80} onChange={e=>setCustomSyrup(e.target.value)} placeholder="Введите вкус" /></label>}</div>}
+      {groups.some(group => /сироп/i.test(group.name)) && <div className="order-config-group">
+        <button type="button" className="order-config-row" onClick={() => setShowCustomSyrup(value => !value)} aria-expanded={showCustomSyrup}>
+          <span>{showCustomSyrup ? 'Убрать свой сироп' : 'Свой сироп'}</span><small>+60 ₽</small><ChevronRight size={18} aria-hidden="true" />
+        </button>
+        {showCustomSyrup && <label className="order-field order-custom-syrup-field">Название сиропа
+          <input value={customSyrup} maxLength={80} onChange={event => setCustomSyrup(event.target.value)} placeholder="Введите вкус" />
+        </label>}
+      </div>}
       {item && order.guestIds.length > 1 && <label className="order-field">
         Гость
         <select aria-label="Гость" value={destination} onChange={(event) => setDestination(event.target.value)}>
           {order.guestIds.map((id, index) => <option key={id} value={id}>Гость {index + 1}</option>)}
         </select>
       </label>}
-      <label className="order-field order-comment"><span className="order-visually-hidden">Комментарий к блюду</span>
+      <label className="order-field order-comment"><span>Комментарий к блюду</span>
         <textarea placeholder="Комментарий к блюду…" value={comment} maxLength={500} rows={2} onChange={(event) => setComment(event.target.value)} />
       </label>
       {!canOrder && <p className="order-sheet-caption order-danger">Позиция в стоп-листе</p>}

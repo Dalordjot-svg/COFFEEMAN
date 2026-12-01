@@ -7,6 +7,22 @@ const menu = {
   products: [{ name: 'Чай QA', category: 'Бариста QA', price: 120 }],
 }
 
+test('импортирует 500 позиций из массива и показывает последнюю в каталоге', async ({ page }) => {
+  await signIn(page, 'admin', false)
+  await tab(page, 'Каталог')
+  await page.getByRole('button', { name: 'Импорт меню', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'Импорт меню', exact: true })
+  const products = Array.from({ length: 500 }, (_, index) => ({ name: `Напиток партии №${index + 1}`, category: 'Партия импорта', price: 100 + index }))
+  await form.getByLabel('JSON меню', { exact: true }).fill(JSON.stringify(products))
+  await form.getByRole('button', { name: 'Проверить меню', exact: true }).click()
+  await expect(form.getByText('Товары', { exact: true }).locator('..').locator('strong')).toHaveText('500')
+  await form.getByRole('button', { name: 'Импортировать', exact: true }).click()
+  await expect(form.getByRole('status').filter({ hasText: 'Меню добавлено' })).toBeVisible()
+  await form.getByRole('button', { name: 'Закрыть', exact: true }).click()
+  await page.getByRole('searchbox', { name: 'Поиск в каталоге' }).fill('Напиток партии №500')
+  await expect(page.getByRole('button', { name: /Напиток партии №500/ })).toContainText(/599\s*₽/)
+})
+
 test('импорт меню скачивает задание для ИИ, проверяет JSON и пропускает дубликаты', async ({ page, context }, testInfo) => {
   await signIn(page, 'admin', false)
   await tab(page, 'Каталог')

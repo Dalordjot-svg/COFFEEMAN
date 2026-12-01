@@ -4,6 +4,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { logger } from 'firebase-functions'
 import { applyCommand, DomainError, normalizeState } from '../../src/domain'
 import type { Command, Session, State } from '../../src/domain'
+import { MAX_MENU_IMPORT_BYTES } from '../../src/menu-import'
 
 initializeApp()
 
@@ -58,7 +59,7 @@ export const coffeemanCommand = onCall({ region: 'us-central1', timeoutSeconds: 
   if (menuImport && role !== 'admin') throw new HttpsError('permission-denied', 'Импорт меню доступен администратору')
   // The import parser validates the inner JSON and its fields inside the authorized transaction.
   const validPayload = menuImport
-    ? request.rawRequest.rawBody.length <= 250000 && Object.keys(command).length === 2 &&
+    ? request.rawRequest.rawBody.length <= 2 * MAX_MENU_IMPORT_BYTES + 16_384 && Object.keys(command).length === 2 &&
       Object.hasOwn(command, 'json') && typeof command.json === 'string'
     : request.rawRequest.rawBody.length <= 17000 && safeTree(command)
   if (typeof deviceId !== 'string' || !safeId.test(deviceId) || unsafeKeys.has(deviceId) ||

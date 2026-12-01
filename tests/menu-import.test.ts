@@ -12,6 +12,20 @@ const importMenu = (state: State, json: string, id = 'new-menu') =>
 const stringify = (products: unknown[], categories: unknown[] = []) => JSON.stringify({ categories, products })
 
 describe('импорт меню', () => {
+  it('импортирует массив из 500 товаров с описаниями за одну операцию', () => {
+    const before = register()
+    const products = Array.from({ length: 500 }, (_, index) => ({
+      name: `Напиток ${index + 1}`, category: 'Напитки', price: 100 + index,
+      description: 'Состав напитка указан в меню. '.repeat(18).trim(), quantity: 10,
+    }))
+    expect(previewMenuImport(before, stringify(products)).productCount).toBe(500)
+    const result = importMenu(before, JSON.stringify(products))
+    expect(entries(result.products)).toHaveLength(500)
+    expect(entries(result.inventory)).toHaveLength(500)
+    expect(entries(result.products).at(-1)).toMatchObject({ name: 'Напиток 500', price: 599 })
+    expect(result.auditLogs['new-menu'].detail).toContain('Товаров добавлено: 500')
+  })
+
   it('читает JSON из блока Markdown, создаёт категории и товары и ведёт аудит одной операцией', () => {
     const before = register()
     const source = stringify([
@@ -96,7 +110,7 @@ describe('импорт меню', () => {
     const json = stringify([{ name: 'Латте', category: 'Кофе', price: 100 }])
     expect(() => applyCommand(state, waiter, { type: 'importMenu', json }, { id: 'forbidden-import', now }))
       .toThrow(/администратору/)
-    expect(() => previewMenuImport(state, 'я'.repeat(60_001))).toThrow(/120 КБ/)
-    expect(() => previewMenuImport(state, stringify(Array.from({ length: 101 }, () => ({}))))).toThrow(/до 100 записей/)
+    expect(() => previewMenuImport(state, 'я'.repeat(1_000_001))).toThrow(/2 МБ/)
+    expect(() => previewMenuImport(state, stringify(Array.from({ length: 501 }, () => ({}))))).toThrow(/до 500 записей/)
   })
 })
