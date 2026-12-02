@@ -1,0 +1,10 @@
+{
+  "functions": {
+    "source": "recruitment-functions",
+    "codebase": "recruitment",
+    "runtime": "nodejs22",
+    "ignore": [
+      "node_modules", ".git", ".secret.local", ".env*", "firebase-debug.log*", "test", "manage-keys.mjs", "merge-rules.mjs"
+    ]
+  }
+}

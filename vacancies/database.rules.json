@@ -1,0 +1,22 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "vacancies": {
+      "jobs": {
+        ".read": "(auth != null && auth.token.recruitmentSession != null && (auth.token.recruitmentRole === 'recruiter' || auth.token.recruitmentRole === 'manager') && root.child('vacancies').child('hrUsers').child(auth.uid).child('sessions').child(auth.token.recruitmentSession).child('role').val() === auth.token.recruitmentRole && root.child('vacancies').child('hrUsers').child(auth.uid).child('sessions').child(auth.token.recruitmentSession).child('version').val() === root.child('vacancies').child('settings').child('keyVersion').val() && root.child('vacancies').child('hrUsers').child(auth.uid).child('sessions').child(auth.token.recruitmentSession).child('expires').val() > now && root.child('vacancies').child('hrUsers').child(auth.uid).child('sessions').child(auth.token.recruitmentSession).child('absolute').val() > now) || (query.orderByChild === 'published' && query.equalTo === true)",
+        ".indexOn": [
+          "published"
+        ]
+      },
+      "applications": {
+        ".read": "auth != null && auth.token.recruitmentSession != null && (auth.token.recruitmentRole === 'recruiter' || auth.token.recruitmentRole === 'manager') && root.child('vacancies').child('hrUsers').child(auth.uid).child('sessions').child(auth.token.recruitmentSession).child('role').val() === auth.token.recruitmentRole && root.child('vacancies').child('hrUsers').child(auth.uid).child('sessions').child(auth.token.recruitmentSession).child('version').val() === root.child('vacancies').child('settings').child('keyVersion').val() && root.child('vacancies').child('hrUsers').child(auth.uid).child('sessions').child(auth.token.recruitmentSession).child('expires').val() > now && root.child('vacancies').child('hrUsers').child(auth.uid).child('sessions').child(auth.token.recruitmentSession).child('absolute').val() > now"
+      },
+      "settings": {
+        "public": {
+          ".read": true
+        }
+      }
+    }
+  }
+}

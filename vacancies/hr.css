@@ -1,0 +1,145 @@
+.gate {
+  display: grid;
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: clamp(.7rem, 3vw, 1.75rem);
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 4%, #e1edff, transparent 66%);
+  transition: opacity .26s ease;
+}
+.gate.fade { opacity: 0; }
+.login-panel {
+  width: min(100%, 28rem);
+  padding: clamp(1.1rem, 4vw, 2.5rem);
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: #fff;
+  box-shadow: 0 24px 80px #294e931c;
+}
+.login-panel h1 { font-size: clamp(2.1rem, 8vw, 3.1rem); margin-top: .4rem; }
+.login-panel > p { color: var(--muted); }
+.indicators { display: flex; gap: .72rem; margin: .65rem 0 .55rem; }
+.indicators span { width: .82rem; height: .82rem; border-radius: 100%; background: #dfe8f7; transition: background .18s, transform .18s; }
+.indicators .filled { background: var(--blue); transform: scale(1.07); }
+.login-panel[data-phase="failed"] .indicators span { background: var(--red); }
+.login-panel[data-phase="success"] .indicators span { background: var(--green); }
+.login-panel[data-phase="failed"] { animation: shake .37s ease both; }
+.key-area { position: relative; width: min(100%, 17rem); }
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; transition: opacity .22s, transform .25s; }
+.keypad[inert] { opacity: 0; transform: scale(.96); pointer-events: none; }
+.keypad button {
+  min-height: clamp(46px, 8dvh, 63px);
+  padding: .2rem;
+  color: var(--deep);
+  background: #eef4ff;
+  border: 1px solid #e0eafe;
+  border-radius: .95rem;
+  font-size: clamp(1.16rem, 4vw, 1.55rem);
+  font-weight: 680;
+  transition: transform .15s, background .15s;
+}
+.keypad button:hover { background: #dce9ff; }
+.keypad button:active { transform: scale(.94); }
+.keypad .zero { grid-column: 2; }
+.login-effect {
+  display: none;
+  width: 4.4rem;
+  height: 4.4rem;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 2.4rem;
+}
+.login-panel[data-phase="checking"] .login-effect {
+  display: grid;
+  border: .25rem solid var(--pale);
+  border-top-color: var(--blue);
+  animation: spin .75s linear infinite;
+}
+.login-panel[data-phase="success"] .login-effect, .login-panel[data-phase="failed"] .login-effect {
+  display: grid;
+  animation: pop .32s ease both;
+}
+.login-panel[data-phase="success"] .login-effect { background: #def8ed; color: var(--green); }
+.login-panel[data-phase="failed"] .login-effect { background: #ffebee; color: var(--red); }
+.login-status { min-height: 2.7em; margin-top: .15rem; max-width: 25ch; }
+.login-panel[data-phase="failed"] .login-status { color: var(--red); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+.studio { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); min-height: 100dvh; }
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.3rem;
+  padding: 1.4rem 1rem;
+  background: #fff;
+  border-right: 1px solid var(--line);
+}
+.sidebar nav { display: grid; gap: .32rem; }
+.sidebar nav button {
+  width: 100%;
+  min-height: 44px;
+  padding: .56rem .75rem;
+  border: 0;
+  border-radius: .7rem;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  font-weight: 650;
+}
+.sidebar nav button:hover, .sidebar nav [aria-current] { color: var(--deep); background: var(--pale); }
+.sidebar > button { align-self: start; }
+.workspace { width: min(100%, 80rem); padding: clamp(1rem, 3.9vw, 3rem); margin-inline: auto; min-width: 0; }
+.workspace-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.workspace-header h1 { margin-top: .28rem; font-size: clamp(1.9rem, 5vw, 3.4rem); }
+.connection { font-weight: 650; font-size: .84rem; color: var(--muted); border: 1px solid var(--line); background: #fff; padding: .34rem .68rem; border-radius: 1rem; }
+.connection.connected { color: var(--green); background: #effaf5; border-color: #c9eee0; }
+.page-panel { display: grid; gap: 1rem; }
+#studio-status { margin-bottom: 1rem; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.stat { display: grid; gap: .3rem; }
+.stat strong { color: var(--deep); font-size: clamp(1.85rem, 4vw, 2.85rem); line-height: 1; }
+.stat span { color: var(--muted); }
+.surface h2 { font-size: 1.3rem; margin-bottom: .4rem; }
+.surface h2 + p { margin-bottom: .4rem; }
+.record-list { display: grid; gap: .7rem; }
+.surface > .record-list { margin-top: .85rem; }
+.record { display: flex; align-items: flex-start; justify-content: space-between; gap: .65rem 1rem; flex-wrap: wrap; }
+.record h3 { margin-bottom: .32rem; }
+.record-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.badge { display: inline-block; border-radius: .65rem; color: var(--deep); background: var(--pale); padding: .3rem .58rem; font-size: .85rem; font-weight: 650; }
+.status-training { color: var(--green); background: #e2f7ed; }
+.status-rejected { color: var(--red); background: #fcecf0; }
+.toolbar { display: grid; align-items: end; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: .75rem; }
+.compact { box-shadow: none; background: #f9fbff; }
+.compact .actions, .compact > .toolbar + .actions { margin-top: .15rem; }
+.comment { border-left: 3px solid #bfd4fc; padding: .4rem .65rem; }
+.comment small { color: var(--muted); }
+#printout { display: none; }
+@media (max-width: 900px) {
+  .studio { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--line); gap: .65rem; padding: .8rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .sidebar nav { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sidebar nav button { text-align: center; }
+}
+@media (max-width: 525px) {
+  .sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toolbar, .profile { grid-template-columns: minmax(0, 1fr); }
+}
+@page { size: A4; margin: 16mm; }
+@media print {
+  body, html { background: #fff; padding: 0; overflow: visible !important; }
+  body > :not(#printout), dialog::backdrop { display: none !important; }
+  #printout { display: block; color: #000; font: 11pt/1.45 system-ui, sans-serif; }
+  #printout h1 { font-size: 22pt; margin: 4mm 0; }
+  #printout dt { font-weight: 700; color: #253247; }
+  #printout .detail { break-inside: avoid; margin-bottom: 2mm; }
+}

@@ -1,16 +1,186 @@
-import {auth,db,ready} from './firebase.js';
-import {signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-import {ref,onValue,set,serverTimestamp,query,orderByChild,equalTo} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
-const el=id=>document.getElementById(id), form=el('form'), sections=[...form.querySelectorAll(':scope > section')], submit=form.querySelector('[type=submit]');
-let step=0, busy=false, sent=false, jobs={}, connected=false;
-const pages=()=>[ [sections[0]], [sections[1]], [...(Number(el('age').value)<18?[sections[2]]:[]),sections[3]] ];
-function render(){if(sent)return;const visible=pages()[step];sections.forEach(s=>s.hidden=!visible.includes(s));el('schoolBox').hidden=el('study').value!=='Да';el('school').required=el('study').value==='Да';el('paper-box').hidden=form.elements.consentDelivery.value!=='in-person';el('progress').value=step+1;el('progressText').textContent='Шаг '+(step+1)+' из 3';el('back').hidden=step===0;el('next').hidden=step===2;submit.hidden=step!==2;submit.disabled=busy||sent||!connected||!jobs[el('role').value];el('next').disabled=busy;el('back').disabled=busy;}
-function valid(){for(const s of pages()[step])for(const f of s.querySelectorAll('input,select,textarea'))if(!f.closest('[hidden]')&&!f.reportValidity())return false;return true;}
-el('next').onclick=()=>{if(valid()){step++;render();form.scrollIntoView({block:'start',behavior:'smooth'});}};
-el('back').onclick=()=>{step--;render();};
-form.addEventListener('change',render);
-onValue(ref(db,'.info/connected'),s=>{connected=s.val()===true;el('connectionStatus').textContent=connected?'':'Нет соединения. Отправка временно недоступна.';render();});
-onValue(query(ref(db,'vacancies/jobs'),orderByChild('published'),equalTo(true)),s=>{jobs=Object.fromEntries(Object.entries(s.val()||{}).filter(([,j])=>j&&j.published===true&&typeof j.title==='string'));const role=el('role'),old=role.value;role.replaceChildren(new Option('Выбери вакансию',''));el('jobList').replaceChildren();for(const [id,j] of Object.entries(jobs)){role.add(new Option(j.title,id));const card=document.createElement('article');card.className='card';const h=document.createElement('h3');h.textContent=j.title;card.append(h);for(const k of ['salary','schedule','address','requirements','description']){if(j[k]){const p=document.createElement('p');p.textContent=({salary:'Оплата: ',schedule:'График: ',address:'Адрес: ',requirements:'Требования: ',description:'Обязанности: '})[k]+j[k];card.append(p);}}const b=document.createElement('button');b.className='button';b.textContent='Откликнуться';b.onclick=()=>{role.value=id;step=0;render();form.scrollIntoView({behavior:'smooth'});};card.append(b);el('jobList').append(card);}if(jobs[old])role.value=old;if(!Object.keys(jobs).length)el('jobList').textContent='Сейчас нет открытых вакансий.';render();},()=>{jobs={};el('role').replaceChildren(new Option('Вакансии недоступны',''));el('jobList').textContent='Не удалось загрузить вакансии.';render();});
-form.noValidate=true;
-form.onsubmit=async e=>{e.preventDefault();if(busy||sent||!connected||step!==2||!valid())return;const originalStep=step;for(let i=0;i<3;i++){step=i;render();if(!valid())return;}step=originalStep;render();const data=Object.fromEntries(new FormData(form));const job=jobs[data.role];if(!job){step=0;render();return;}data.jobId=data.role;data.role=job.title;if(data.study!=='Да')delete data.school;if(Number(data.age)>=18){delete data.parent;delete data.consentDelivery;}data.consent=true;data.status='Новая';data.createdAt=new Date().toISOString();busy=true;render();el('status').textContent='Отправляем…';try{await ready;const user=auth.currentUser||(await signInAnonymously(auth)).user;await set(ref(db,'vacancies/applications/'+user.uid),{...data,id:user.uid,createdAtServer:serverTimestamp()});sent=true;form.hidden=true;const confirmation=document.createElement('section');confirmation.className='card';form.after(confirmation);const h=document.createElement('h2');h.className='success';h.textContent='✓ Спасибо за отклик! Наша HR-команда рассмотрит твою анкету и свяжется с тобой';confirmation.append(h);}catch(e){el('status').textContent='Не удалось отправить анкету. '+(e.code||e.message||'Повтори позже.');}finally{busy=false;if(!sent)render();}};
-render();
+import { byId, element, button, detail, message, readableJobs } from './ui.js'
+
+const dialog = byId('application')
+const form = byId('candidate-form')
+const panels = [...form.querySelectorAll('[data-step]')]
+const next = byId('continue')
+const back = byId('back')
+const error = byId('form-error')
+const minor = byId('minor-questions')
+const controls = form.elements
+let service
+let jobs = {}
+let selection
+let policy
+let step = 0
+let sending = false
+let jobsLoaded = false
+let jobsError = ''
+let online = false
+const submitted = new Set()
+
+function setStep(index, focus = true) {
+  step = index
+  panels.forEach((panel, i) => {
+    panel.hidden = i !== index
+    panel.disabled = i !== index
+  })
+  const isMinor = Number(controls.age.value) < 18
+  minor.hidden = !isMinor
+  controls.parentAware.disabled = !isMinor
+  controls.parentConsent.disabled = !isMinor
+  byId('step-label').textContent = `Шаг ${index + 1} из ${panels.length}`
+  byId('progress').value = index + 1
+  back.hidden = index === 0
+  next.textContent = index === 2 ? 'Отправить отклик' : 'Далее'
+  next.disabled = index === 2 && (!policy || !jobs[selection?.id])
+  error.textContent = ''
+  if (focus) panels[index].querySelector('legend')?.focus()
+}
+panels.forEach(panel => { panel.querySelector('legend').tabIndex = -1 })
+
+function openApplication(id) {
+  if (!jobs[id] || submitted.has(id)) return
+  selection = { id, title: jobs[id].title }
+  form.reset()
+  controls.phone.setCustomValidity('')
+  controls.role.value = selection.title
+  byId('selected-job').textContent = `${selection.title} · ${jobs[id].address}`
+  byId('success').hidden = true
+  form.hidden = false
+  setStep(0, false)
+  dialog.showModal()
+}
+
+function showJobs() {
+  const list = byId('job-list')
+  const state = byId('jobs-state')
+  if (!online) {
+    state.hidden = false
+    state.textContent = navigator.onLine ? 'Нет соединения с сервером вакансий. Ожидаем подключения…' : 'Нет интернета. Вакансии обновятся после подключения.'
+    return
+  }
+  state.hidden = !jobsError && jobsLoaded && Object.keys(jobs).length > 0
+  state.textContent = jobsError || (jobsLoaded ? 'Сейчас открытых вакансий нет. Загляни позже.' : 'Загружаем вакансии…')
+  const opened = new Set([...list.querySelectorAll('details[open]')].map(item => item.dataset.id))
+  list.replaceChildren()
+  for (const [id, job] of Object.entries(jobs)) {
+    const card = element('article', undefined, 'job-card')
+    const terms = element('dl', undefined, 'job-terms')
+    terms.append(detail('Оплата', job.salary), detail('График', job.schedule))
+    const extra = element('details')
+    extra.dataset.id = id
+    extra.open = opened.has(id)
+    const description = element('dl')
+    description.append(detail('Обязанности', job.duties), detail('Требования', job.requirements))
+    extra.append(element('summary', 'Подробнее о вакансии'), description)
+    const applied = submitted.has(id)
+    const apply = button(applied ? 'Отклик принят' : 'Откликнуться', () => openApplication(id), 'primary')
+    apply.disabled = applied
+    card.append(element('p', job.address, 'muted'), element('h3', job.title), terms, extra, apply)
+    list.append(card)
+  }
+}
+
+function showPolicy(value) {
+  if (policy?.version !== value?.version) controls.consent.checked = false
+  policy = value
+  byId('policy').hidden = !policy
+  byId('operator').textContent = policy ? `Оператор: ${policy.operator}. Контакты: ${policy.contact}.` : ''
+  byId('terms').textContent = policy?.terms ?? ''
+  byId('policy-state').textContent = policy ? '' : 'Условия пока недоступны. Отправка анкеты временно закрыта.'
+  if (!sending && step === 2) next.disabled = !policy || !jobs[selection?.id]
+}
+
+function close() {
+  if (!sending) dialog.close()
+}
+
+byId('close-application').addEventListener('click', close)
+byId('finish').addEventListener('click', close)
+dialog.addEventListener('cancel', event => { if (sending) event.preventDefault() })
+dialog.addEventListener('close', () => {
+  form.reset()
+  byId('success').hidden = true
+  byId('selected-job').textContent = ''
+  selection = undefined
+})
+back.addEventListener('click', () => setStep(step - 1))
+controls.phone.addEventListener('input', () => controls.phone.setCustomValidity(''))
+
+form.addEventListener('submit', async event => {
+  event.preventDefault()
+  if (sending) return
+  if (step === 0 && !/^\+?[0-9]{10,15}$/.test(controls.phone.value.replace(/[\s().-]/g, ''))) {
+    controls.phone.setCustomValidity('Укажи номер из 10–15 цифр, при необходимости с кодом страны.')
+    controls.phone.reportValidity()
+    return
+  }
+  if (step < 2) {
+    setStep(step + 1)
+    return
+  }
+  if (!policy || !jobs[selection.id]) return
+  const data = { jobId: selection.id, age: Number(controls.age.value), consent: controls.consent.checked, consentVersion: policy.version }
+  for (const name of ['name', 'phone', 'city', 'school', 'schedule', 'experience', 'about']) data[name] = controls[name].value
+  if (data.age < 18) {
+    data.parentAware = controls.parentAware.value
+    data.parentConsent = controls.parentConsent.value
+  }
+  sending = true
+  panels[step].disabled = true
+  next.disabled = back.disabled = byId('close-application').disabled = true
+  next.textContent = 'Отправляем…'
+  error.textContent = ''
+  try {
+    if (!navigator.onLine) throw new Error('offline')
+    await service.candidateSession()
+    const result = await service.call('recruitmentApply', data)
+    if (result.accepted !== true) throw new Error('unconfirmed')
+    submitted.add(selection.id)
+    form.reset()
+    form.hidden = true
+    byId('success').hidden = false
+    byId('success').focus()
+    showJobs()
+  } catch (failure) {
+    error.textContent = message(failure, 'Не удалось подтвердить отправку. Попробуй ещё раз.')
+  } finally {
+    sending = false
+    panels[step].disabled = false
+    next.disabled = !policy || !jobs[selection.id]
+    back.disabled = byId('close-application').disabled = false
+    next.textContent = 'Отправить отклик'
+  }
+})
+
+let connectionTimer
+function checkConnection(connected) {
+  clearTimeout(connectionTimer)
+  online = connected
+  if (connected) showJobs()
+  else connectionTimer = setTimeout(showJobs, 4500)
+}
+
+window.addEventListener('offline', () => { online = false; showJobs() })
+try {
+  service = await import('./firebase.js')
+  service.watchConnection(checkConnection)
+  service.watch('jobs', value => {
+    jobs = readableJobs(value)
+    jobsLoaded = true
+    jobsError = ''
+    showJobs()
+    if (selection && !sending && !jobs[selection.id] && !form.hidden) {
+      next.disabled = true
+      error.textContent = 'Вакансия закрыта. Закрой анкету и выбери другую вакансию.'
+    }
+  }, failure => {
+    jobsError = message(failure, 'Не удалось загрузить вакансии. Обнови страницу позже.')
+    showJobs()
+  }, true)
+  service.watch('settings/public', showPolicy, () => showPolicy(null))
+} catch {
+  byId('jobs-state').textContent = 'Не удалось подключиться к сервису вакансий. Обнови страницу позже.'
+  showPolicy(null)
+}

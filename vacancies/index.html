@@ -3,154 +3,115 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Вакансии COFFEEMAN: анкета кандидата, согласие родителя и порядок собеседования.">
-  <title>Работа в COFFEEMAN</title>
-  <link rel="stylesheet" href="illustrations.css">
-  <link rel="stylesheet" href="candidate.css?v=4">
-  <script type="module" src="candidate.js?v=4"></script>
+  <meta name="description" content="Работа в кофейнях Coffeeman. Посмотри открытые вакансии и отправь отклик.">
+  <meta name="theme-color" content="#f4f7fd">
+  <title>Работа в Coffeeman</title>
+  <link rel="icon" href="../public/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="candidate.css">
+  <script type="module" src="candidate.js"></script>
 </head>
 <body>
   <div class="site">
-    <nav class="topbar" aria-label="Навигация по странице">
-      <a class="brand" href="./">COFFEEMAN<span aria-hidden="true">.</span></a>
-      <div class="nav-links">
-        <a href="#jobs">Вакансии</a><a href="#process">Этапы отбора</a>
-        <a href="consent.html">Родителям</a>
-      </div>
-    </nav>
-
+    <header class="topbar">
+      <a class="brand" href="./"><img src="../public/mark.svg" width="30" height="30" alt="">Coffeeman</a>
+      <nav aria-label="Навигация"><a href="#about">О команде</a><a href="#jobs">Вакансии</a></nav>
+    </header>
     <main>
-      <header class="hero">
+      <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">Вакансии COFFEEMAN</p>
-          <h1>Стань частью команды</h1>
-          <p class="hero-description">Хочешь готовить кофе или встречать гостей? Расскажи о себе, своём опыте и удобном графике.</p>
-          <a class="button" href="#jobs">Выбрать вакансию <span aria-hidden="true">↓</span></a>
+          <p class="eyebrow">Карьера в Coffeeman</p>
+          <h1>Работа рядом<br>с хорошим кофе</h1>
+          <p>Встречай гостей, учись готовить кофе и работай с командой, на которую можно положиться.</p>
+          <a class="primary" href="#jobs">Посмотреть вакансии</a>
         </div>
-        <img class="recruitment-art hero-art" src="assets/recruitment-team.jpg" width="1254" height="1254"
-          alt="Команда COFFEEMAN в синих фартуках" fetchpriority="high">
-      </header>
+        <img class="hero-photo" src="assets/recruitment-team.jpg" width="1254" height="1254"
+          alt="Команда кофейни Coffeeman" fetchpriority="high">
+      </section>
 
-      <section class="benefits" aria-label="О команде"><article><span>01</span><h3>Работа в команде</h3><p>Общайся с гостями и развивай навыки сервиса.</p></article><article><span>02</span><h3>Обучение</h3><p>Знакомство с рабочими процессами после отбора.</p></article><article><span>03</span><h3>График</h3><p>Обсуди удобное время работы на собеседовании.</p></article></section><section class="process" id="jobs"><p class="eyebrow">Карьера в COFFEEMAN</p><h2>Открытые вакансии</h2><div id="jobList" class="job-grid" aria-live="polite">Загрузка…</div><p class="hint" id="connectionStatus" aria-live="polite"></p></section><section class="process" id="process" aria-labelledby="process-title">
-        <h2 id="process-title">От анкеты до обучения</h2>
-        <div class="process-layout">
-          <ol class="steps">
-            <li>
-              <h3>Заполни анкету</h3>
-              <p>Выбери вакансию и оставь контакт, по которому администратор сможет с тобой связаться.</p>
-            </li>
-            <li>
-              <h3>Пройди устное собеседование</h3>
-              <p>Администратор назначит дату и время и сообщит, где и в каком формате пройдёт встреча.</p>
-            </li>
-            <li>
-              <h3>Начни обучение</h3>
-              <p>После собеседования администратор сообщит решение. При допуске он подскажет, когда и как начнётся обучение.</p>
-            </li>
-          </ol>
-          <img class="recruitment-art process-art" src="assets/recruitment-interview.jpg" width="1254" height="1254"
-            alt="" loading="lazy" decoding="async">
+      <section id="about" class="section">
+        <div class="section-heading">
+          <h2>Команда Coffeeman</h2>
+          <p>В наших кофейнях бариста готовят кофе, а команда зала помогает гостям чувствовать себя как дома.</p>
+        </div>
+        <div class="benefits">
+          <article><span class="benefit-icon learning" aria-hidden="true"></span><h3>Обучение в команде</h3><p>После собеседования HR расскажет, как будет проходить обучение.</p></article>
+          <article><span class="benefit-icon clock" aria-hidden="true"></span><h3>График на обсуждение</h3><p>Расскажи в анкете, когда тебе удобно работать и совмещаешь ли ты работу с учёбой.</p></article>
+          <article><span class="benefit-icon location" aria-hidden="true"></span><h3>Выбор кофейни</h3><p>В каждой вакансии указан адрес, чтобы можно было заранее оценить дорогу.</p></article>
         </div>
       </section>
 
-      <div class="form-layout">
-        <aside class="parent-guide" aria-labelledby="guide-title">
-          <img class="recruitment-art guide-art" src="assets/recruitment-consent.jpg" width="1254" height="1254"
-            alt="" loading="lazy" decoding="async">
-          <h2 id="guide-title">Кандидатам до 18 лет</h2>
-          <p>Если администратор попросит письменное согласие, покажи родителю или законному представителю образец. Подписанный бланк можно принести на собеседование.</p>
-          <a class="text-link" href="consent.html">Образец согласия и инструкция <span aria-hidden="true">→</span></a>
-        </aside>
-
-        <form id="form" aria-labelledby="form-title">
-          <div class="form-heading">
-            <h2 id="form-title">Анкета кандидата</h2>
-            <p id="progressText" aria-live="polite"></p><progress id="progress" max="3" value="1"></progress>
-          </div>
-          <section class="card" aria-labelledby="intro-title">
-            <h3 id="intro-title">Знакомство</h3>
-            <div class="fields">
-              <div>
-                <label for="name">Как тебя зовут?</label>
-                <input id="name" name="name" autocomplete="name" required maxlength="100">
-              </div>
-              <div>
-                <label for="age">Сколько тебе лет?</label>
-                <input id="age" name="age" type="number" min="14" max="100" required>
-              </div>
-              <div>
-                <label for="role">Какая вакансия интересует?</label>
-                <select id="role" name="role" required><option value="">Загрузка вакансий…</option></select>
-              </div>
-              <div>
-                <label for="city">Город или район</label>
-                <input id="city" name="city" maxlength="100" required>
-              </div>
-              <div class="field-wide">
-                <label for="contact">Номер телефона</label>
-                <input id="contact" name="contact" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" pattern="[+0-9\(\)\s\-]{7,24}" required aria-describedby="contact-hint">
-                <p class="hint" id="contact-hint">Укажи номер, по которому с тобой можно связаться.</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="card" aria-labelledby="schedule-title" hidden>
-            <h3 id="schedule-title">Учёба и график</h3>
-            <div class="fields">
-              <div>
-                <label for="study">Учишься сейчас?</label>
-                <select id="study" name="study"><option>Нет</option><option>Да</option></select>
-              </div>
-              <div id="schoolBox" hidden>
-                <label for="school">Где учишься?</label>
-                <input id="school" name="school" maxlength="120">
-              </div>
-              <div class="field-wide">
-                <label for="schedule">Когда удобно работать?</label>
-                <textarea id="schedule" name="schedule" rows="2" maxlength="500" required></textarea>
-              </div>
-              <div class="field-wide">
-                <label for="experience">Опыт работы <span>(необязательно)</span></label>
-                <textarea id="experience" name="experience" rows="2" maxlength="500"></textarea>
-              </div>
-              <div class="field-wide">
-                <label for="about">Расскажи немного о себе <span>(необязательно)</span></label>
-                <textarea id="about" name="about" rows="3" maxlength="1500"
-                  placeholder="Например, почему тебе интересна работа и чему ты хочешь научиться."></textarea>
-              </div>
-            </div>
-          </section>
-
-          <section class="card" id="parents" aria-labelledby="parents-title" hidden>
-            <h3 id="parents-title">Согласие родителя</h3>
-            <p>Администратор уточнит, требуются ли согласие и другие документы, и обсудит допустимый график.</p>
-            <a class="text-link" href="consent.html" target="_blank" rel="noopener">Открыть образец и инструкцию (новая вкладка)</a>
-
-            <label class="parent-awareness" for="parent">Родитель или законный представитель знает о твоём желании работать?</label>
-            <select id="parent" name="parent">
-              <option>Ещё не обсуждали</option><option>Да, поддерживают</option><option>Нет</option>
-            </select>
-
-            <fieldset class="delivery">
-              <legend>Как передашь согласие, если оно потребуется?</legend>
-              <label><input type="radio" name="consentDelivery" value="discuss" checked> Уточню с администратором</label>
-              
-              <label><input type="radio" name="consentDelivery" value="in-person"> Принесу на собеседование</label>
-            </fieldset>
-            
-            <p class="notice" id="paper-box" hidden>После согласования условий попроси родителя заполнить и подписать бланк. Возьми бумажный экземпляр на устное собеседование и передай его администратору.</p>
-          </section>
-
-          <section class="card submit-card" hidden>
-            <label class="confirmation"><input type="checkbox" required> <span id="confirmation-text">Согласен на обработку данных для рассмотрения моей анкеты и связи со мной.</span></label>
-            <button class="button" type="submit" disabled hidden>Отправить анкету <span aria-hidden="true">→</span></button>
-            <p id="status" role="status"></p>
-            <noscript><p>Чтобы заполнить анкету, включи JavaScript в браузере.</p></noscript>
-          </section>
-        <div class="wizard-actions"><button class="button secondary" id="back" type="button" hidden>Назад</button><button class="button" id="next" type="button">Продолжить</button></div></form>
-      </div>
+      <section id="jobs" class="section">
+        <div class="section-heading">
+          <h2>Открытые вакансии</h2>
+          <p>Выбери должность и кофейню, чтобы отправить отклик.</p>
+        </div>
+        <p id="jobs-state" class="notice" role="status">Загружаем вакансии…</p>
+        <div id="job-list" class="job-list"></div>
+      </section>
     </main>
-    <footer class="footer"><span class="brand">COFFEEMAN<span aria-hidden="true">.</span></span><a href="hr.html">HR Studio</a></footer>
+
+    <footer><span>Coffeeman</span><a href="consent.html">Информация для родителей</a></footer>
   </div>
+
+  <dialog id="application" aria-labelledby="application-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div><h2 id="application-title">Анкета кандидата</h2><p id="selected-job"></p></div>
+        <button type="button" id="close-application" class="icon-button" aria-label="Закрыть анкету">×</button>
+      </div>
+      <form id="candidate-form">
+        <label for="progress" id="step-label"></label>
+        <progress id="progress" max="3" value="1"></progress>
+        <fieldset data-step>
+          <legend>Контактные данные</legend>
+          <div class="fields">
+            <label class="wide">ФИО<input name="name" autocomplete="name" required minlength="2" maxlength="100"></label>
+            <label>Возраст<input name="age" type="number" min="14" max="100" step="1" inputmode="numeric" required></label>
+            <label>Город<input name="city" autocomplete="address-level2" minlength="2" maxlength="100" required></label>
+            <label class="wide">Номер телефона<input name="phone" type="tel" autocomplete="tel" maxlength="30" required placeholder="+7 900 000-00-00"></label>
+            <label class="wide">Желаемая должность<input name="role" readonly></label>
+          </div>
+        </fieldset>
+        <fieldset data-step hidden>
+          <legend>Учёба и опыт</legend>
+          <div class="fields">
+            <label class="wide">Место учёбы, если учишься<input name="school" maxlength="160"></label>
+            <label class="wide">Удобный график<input name="schedule" maxlength="500" required></label>
+            <label class="wide">Опыт работы<textarea name="experience" maxlength="1600" required placeholder="Расскажи о своём опыте или напиши «Без опыта»"></textarea></label>
+            <label class="wide">О себе <span class="muted">(необязательно)</span><textarea name="about" maxlength="1600"></textarea></label>
+          </div>
+        </fieldset>
+        <fieldset data-step hidden>
+          <legend>Согласие</legend>
+          <div class="fields">
+            <div id="minor-questions" class="wide flow" hidden>
+              <label>Родитель или законный представитель знает, что ты ищешь работу?
+                <select name="parentAware" required><option value="">Выбери ответ</option><option value="yes">Да</option><option value="no">Пока нет</option></select>
+              </label>
+              <label>Сможешь обсудить с представителем согласие на трудоустройство, если оно потребуется?
+                <select name="parentConsent" required><option value="">Выбери ответ</option><option value="ready">Да</option><option value="discuss">Нужна консультация HR</option></select>
+              </label>
+              <a href="consent.html" target="_blank" rel="noopener">Информация о согласии родителя</a>
+            </div>
+            <div class="wide">
+              <details id="policy"><summary>Условия обработки персональных данных</summary><p id="operator"></p><p id="terms" class="preserve"></p></details>
+              <p id="policy-state" class="muted" role="status"></p>
+            </div>
+            <label class="check wide"><input name="consent" type="checkbox" required>Я ознакомился с условиями и согласен на обработку персональных данных для рассмотрения отклика.</label>
+          </div>
+        </fieldset>
+        <p id="form-error" class="error" role="alert"></p>
+        <div class="actions">
+          <button type="button" id="back" class="secondary">Назад</button>
+          <button id="continue" type="submit" class="primary">Далее</button>
+        </div>
+      </form>
+      <div id="success" class="success" role="status" tabindex="-1" hidden>
+        <div class="checkmark" aria-hidden="true">✓</div>
+        <h3>Спасибо за отклик!</h3><p>Наша HR-команда рассмотрит твою анкету и свяжется с тобой</p>
+        <button type="button" id="finish" class="primary">Готово</button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
