@@ -4,7 +4,7 @@ GitHub Pages публикует страницы каталога `vacancies/` �
 
 ## Первичная настройка Firebase
 
-1. В Firebase Console проекта `bonoid-2c468` восстановите экземпляр Realtime Database `bonoid-2c468-default-rtdb`. Проверьте, почему база деактивирована. Для Cloud Functions второго поколения нужен тариф Blaze. В Authentication включите провайдер **Anonymous** и добавьте `dalordjot-svg.github.io` в список **Authorized domains**. Вход HR использует Firebase Custom Authentication.
+1. В Firebase Console проекта `bonoid-2c468` проверьте доступность экземпляра Realtime Database `bonoid-2c468-default-rtdb`. Если база деактивирована, восстановите её. Для Cloud Functions второго поколения нужен тариф Blaze. В Authentication включите провайдер **Anonymous** и добавьте `dalordjot-svg.github.io` в список **Authorized domains**. Вход HR использует Firebase Custom Authentication.
 2. Настройте отдельную учётную запись выполнения. Пользователю, выполняющему развёртывание, нужен доступ к Firebase CLI, Cloud Functions, IAM и Secret Manager, включая право использовать эту сервисную учётную запись. Команды выполняются из корня репозитория. Используйте Node.js 22, Firebase CLI и Google Cloud CLI.
 
    ```bash
@@ -28,6 +28,15 @@ GitHub Pages публикует страницы каталога `vacancies/` �
    node recruitment-functions/merge-rules.mjs \
      "$recruitment_setup_dir/current.json" "$recruitment_setup_dir/merged.json"
    diff -u "$recruitment_setup_dir/current.json" "$recruitment_setup_dir/merged.json"
+   ```
+
+   Если анонимный запрос к корню базы возвращает HTTP 200, дочернее правило не сможет запретить доступ к анкетам. Перенесите разрешающие корневые правила в явные ветки интеграций после проверки их клиентов. Подготовьте это изменение в копии правил, проверьте основные операции этих интеграций в симуляторе Firebase и опубликуйте правила вместе с защищённой веткой `vacancies`. Корневые разрешения, которые распространяются на `vacancies`, должны быть закрыты.
+
+   После публикации проверьте коды ответов. Для опубликованных вакансий ожидается HTTP 200, а для анонимного запроса анкет — HTTP 401.
+
+   ```bash
+   curl -sS -o /dev/null -w '%{http_code}\n' 'https://bonoid-2c468-default-rtdb.firebaseio.com/vacancies/jobs.json?orderBy=%22published%22&equalTo=true'
+   curl -sS -o /dev/null -w '%{http_code}\n' 'https://bonoid-2c468-default-rtdb.firebaseio.com/vacancies/applications.json?shallow=true'
    ```
 
    Файл `firebase.recruitment.emulator.json` подключает отдельные правила только для эмулятора. Боевой файл `firebase.recruitment.json` развёртывает функции. Объединённые правила публикуются в консоли.
