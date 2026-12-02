@@ -538,10 +538,10 @@
         el('pinError').textContent=message;buttons.forEach(b=>b.disabled=checking||!connected||Date.now()<lockedUntil);
       }
       onValue(ref(db,'.info/connected'),snap=>{connected=snap.val()===true;if(!checking&&!el('login').hidden)draw('',connected?'Введи шестизначный код':'Нет соединения с Firebase');});
-      function key(value){if(checking||!connected||Date.now()<lockedUntil||el('login').hidden)return;if(value==='clear')pin='';else if(value==='back')pin=pin.slice(0,-1);else if(/^\\d$/.test(value)&&pin.length<6)pin+=value;draw();if(pin.length===6)verify();}
+      function key(value){if(checking||!connected||Date.now()<lockedUntil||el('login').hidden)return;if(value==='clear')pin='';else if(value==='back')pin=pin.slice(0,-1);else if(/^[0-9]$/.test(value)&&pin.length<6)pin+=value;draw();if(pin.length===6)verify();}
       buttons.forEach(b=>b.onclick=()=>key(b.dataset.key));
       form.onsubmit=e=>e.preventDefault();
-      document.addEventListener('keydown',e=>{if(el('login').hidden)return;if(/^\\d$/.test(e.key)||['Backspace','Escape','Delete'].includes(e.key)){e.preventDefault();key(e.key==='Backspace'?'back':e.key==='Escape'||e.key==='Delete'?'clear':e.key);}});
+      document.addEventListener('keydown',e=>{if(el('login').hidden)return;if(/^[0-9]$/.test(e.key)||['Backspace','Escape','Delete'].includes(e.key)){e.preventDefault();key(e.key==='Backspace'?'back':e.key==='Escape'||e.key==='Delete'?'clear':e.key);}});
       async function verify(){
         checking=true;const code=pin;pin='';draw('loading','Проверяем код…');
         try{
