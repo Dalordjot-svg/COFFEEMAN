@@ -2,12 +2,12 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Вакансии COFFEEMAN: анкета кандидата, согласие родителя и порядок собеседования.">
   <title>Работа в COFFEEMAN</title>
   <link rel="stylesheet" href="illustrations.css">
   <link rel="stylesheet" href="candidate.css">
-  <script defer src="candidate.js?v=2"></script>
+  <script type="module" src="candidate.js?v=3"></script>
 </head>
 <body>
   <div class="site">
@@ -31,7 +31,7 @@
           alt="Команда COFFEEMAN в синих фартуках" fetchpriority="high">
       </header>
 
-      <section class="process" id="process" aria-labelledby="process-title">
+      <section class="process" id="jobs"><h2>Открытые вакансии</h2><div id="jobList" class="job-grid" aria-live="polite">Загрузка…</div></section><section class="process" id="process" aria-labelledby="process-title">
         <h2 id="process-title">От анкеты до обучения</h2>
         <div class="process-layout">
           <ol class="steps">
@@ -65,7 +65,7 @@
         <form id="form" aria-labelledby="form-title">
           <div class="form-heading">
             <h2 id="form-title">Анкета кандидата</h2>
-            <p class="notice" id="demo-notice"><strong>Демо-режим.</strong> Используй вымышленные данные. Тестовая анкета сохраняется в этом браузере и доступна для импорта в HR из JSON.</p>
+            <p id="progressText" aria-live="polite"></p><progress id="progress" max="3" value="1"></progress>
           </div>
           <section class="card" aria-labelledby="intro-title">
             <h3 id="intro-title">Знакомство</h3>
@@ -80,16 +80,16 @@
               </div>
               <div>
                 <label for="role">Какая вакансия интересует?</label>
-                <select id="role" name="role"><option>Бариста</option><option>Официант</option><option>Другая</option></select>
+                <select id="role" name="role" required><option value="">Загрузка вакансий…</option></select>
               </div>
               <div>
                 <label for="city">Город или район</label>
                 <input id="city" name="city" maxlength="100" required>
               </div>
               <div class="field-wide">
-                <label for="contact">Контакт для связи</label>
-                <input id="contact" name="contact" maxlength="120" required aria-describedby="contact-hint">
-                <p class="hint" id="contact-hint">Телефон, электронная почта или имя в мессенджере.</p>
+                <label for="contact">Номер телефона</label>
+                <input id="contact" name="contact" type="tel" autocomplete="tel" maxlength="120" required aria-describedby="contact-hint">
+                <p class="hint" id="contact-hint">Укажи номер, по которому с тобой можно связаться.</p>
               </div>
             </div>
           </section>
@@ -134,26 +134,16 @@
             <fieldset class="delivery">
               <legend>Как передашь согласие, если оно потребуется?</legend>
               <label><input type="radio" name="consentDelivery" value="discuss" checked> Уточню с администратором</label>
-              <label><input type="radio" name="consentDelivery" value="upload"> Прикреплю файл</label>
+              
               <label><input type="radio" name="consentDelivery" value="in-person"> Принесу на собеседование</label>
             </fieldset>
-            <div class="notice" id="upload-box" hidden>
-              <ol class="instructions">
-                <li>Открой образец, распечатай его или сохрани в PDF через меню печати.</li>
-                <li>После согласования условий попроси родителя или законного представителя заполнить и подписать бланк.</li>
-                <li>Отсканируй документ или сфотографируй весь лист. Проверь, что текст и подпись читаются.</li>
-                <li>Выбери файл PDF, JPEG или PNG до 2 МБ.</li>
-              </ol>
-              <label for="consent">Файл согласия</label>
-              <input id="consent" type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" aria-describedby="file-hint">
-              <p class="hint" id="file-hint">Для проверки загрузки используй пустой бланк или неподписанный файл с вымышленными данными.</p>
-            </div>
+            
             <p class="notice" id="paper-box" hidden>После согласования условий попроси родителя заполнить и подписать бланк. Возьми бумажный экземпляр на устное собеседование и передай его администратору.</p>
           </section>
 
           <section class="card submit-card">
-            <label class="confirmation"><input type="checkbox" required> <span id="confirmation-text">Подтверждаю, что использую вымышленные данные.</span></label>
-            <button class="button" type="submit" disabled>Сформировать тестовую анкету <span aria-hidden="true">→</span></button>
+            <label class="confirmation"><input type="checkbox" required> <span id="confirmation-text">Согласен на обработку данных для рассмотрения моей анкеты и связи со мной.</span></label>
+            <div class="wizard-actions"><button class="button secondary" id="back" type="button" hidden>Назад</button><button class="button" id="next" type="button">Продолжить</button></div><button class="button" type="submit" disabled hidden>Отправить анкету <span aria-hidden="true">→</span></button>
             <p id="status" role="status"></p>
             <noscript><p>Чтобы заполнить анкету, включи JavaScript в браузере.</p></noscript>
           </section>
