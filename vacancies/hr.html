@@ -82,7 +82,33 @@
       .workspace-grid{display:block}
       .card{border:0;box-shadow:none;padding:0}
     }
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-wrap:anywhere}.hero,.card{border:0;box-shadow:0 8px 32px #18396a0c}.login{text-align:center;padding:32px}.login input{font-size:16px}.login button{min-height:48px;width:100%}.login label{text-align:left}.stat{border-radius:18px}.actions button{min-height:46px}button{transition:transform .15s}button:active{transform:scale(.98)}@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:1fr}.actions button{width:100%}.app-row button{width:100%}.hero{display:none}}@page{size:A4;margin:15mm}@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-wrap:anywhere}.hero,.card{border:0;box-shadow:0 8px 32px #18396a0c}.login{text-align:center;padding:32px}.login input{font-size:16px}.login button{min-height:48px;width:100%}.login label{text-align:left}.stat{border-radius:18px}.actions button{min-height:46px}button{transition:transform .15s}button:active{transform:scale(.98)}@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:1fr}.actions button{width:100%}.app-row button{width:100%}.hero{display:none}}@page{size:A4;margin:15mm}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+    body:has(#workspace[hidden]){background:radial-gradient(ellipse at 50% 0%,#e6efff 0%,#f8faff 65%)}
+    body:has(#workspace[hidden]) .hero,body:has(#workspace[hidden]) .topbar{display:none}
+    body:has(#workspace[hidden]) main{min-height:100dvh;display:grid;align-content:center;padding-block:24px}
+    .login{width:min(100%,390px);margin:0 auto;padding:24px 24px 30px;background:transparent;box-shadow:none}
+    .hr-logo{display:grid;place-items:center;width:76px;height:76px;border-radius:24px;margin:0 auto 20px;background:#1461ec;color:white;box-shadow:0 12px 26px #1260e933}
+    .hr-logo svg{width:40px;height:40px}.login h2{font-size:28px}.login .pin-sub{font-size:14px;margin-top:8px}
+    .pin-display{height:80px;display:flex;align-items:center;justify-content:center;gap:13px;position:relative}
+    .pin-dot{width:13px;height:13px;border-radius:50%;border:2px solid #a6b8d0;transition:background .15s,transform .15s}
+    .pin-dot.filled{background:#1461ec;border-color:#1461ec;transform:scale(1.12)}
+    .pin-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:310px;margin:auto}
+    .login .pin-pad button{margin:0;height:65px;min-height:48px;border:1px solid #e3eaf5;border-radius:20px;background:white;color:#102144;font-size:26px;font-weight:550;box-shadow:0 3px 9px #17355b09}
+    .login .pin-pad button:active{background:#e6efff;transform:scale(.94)}.login .pin-pad button[data-key=clear]{font-size:13px}
+    #pinFeedback{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-size:30px;font-weight:700;color:white}
+    #pinFeedback.loading{border:4px solid #dce8ff;border-top-color:#1461ec;animation:spin .8s linear infinite}
+    #pinFeedback.ok{background:#16a36b;animation:pop .3s ease-out}#pinFeedback.bad{background:#e34a55;animation:pop .3s ease-out}
+    #pinError{min-height:38px;margin:12px 0;text-align:center;color:#536987;font-size:14px}
+    .login.shake{animation:shake .45s ease-in-out}.login.leaving{animation:leave .32s forwards}#workspace.entering{animation:enter .42s ease-out}
+    @keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+    @keyframes leave{to{opacity:0;transform:scale(.96)}}@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    body:has(#workspace[hidden]) main>.note{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;background:transparent;font-size:12px}
+    .hr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.hr-tabs button{background:white;color:#28466e;border:1px solid var(--line);min-height:44px}.hr-tabs button[aria-pressed=true]{background:var(--blue);color:white}
+    .job-editor{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.job-editor label{margin:0}.job-editor .wide{grid-column:1/-1}.hr-job{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    @media(max-width:520px){.login{padding:18px 10px}.login .pin-pad button{height:60px}.hr-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.job-editor{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){.login.shake,.login.leaving,#workspace.entering,#pinFeedback.ok,#pinFeedback.bad{animation:none}}
+    </style>
 </head>
 <body>
   <main>
@@ -100,10 +126,12 @@
     </header>
 
     <section class="card login noprint" id="login" aria-labelledby="loginTitle">
-      <h2 id="loginTitle">Вход в HR Studio</h2>
-      <p id="loginHelp">Вход для сотрудников HR</p>
-      <form id="pinForm">
-        <p id="pinError" role="status">Подключение к Firebase…</p>
+      <div class="hr-logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="8" y="11" width="32" height="28" rx="5"/><circle cx="19" cy="21" r="4"/><path d="M12 33c0-7 14-7 14 0M30 20h5m-5 6h5m-5 6h5"/></svg></div>
+      <h2 id="loginTitle">HR отдел</h2><p class="pin-sub">COFFEEMAN · Введи код доступа</p>
+      <form id="pinForm" autocomplete="off">
+        <div class="pin-display" aria-label="Введено 0 из 6 цифр" id="pinDisplay"><div id="pinDots" style="display:flex;gap:13px"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div><span id="pinFeedback" hidden aria-hidden="true"></span></div>
+        <p id="pinError" role="status" aria-live="polite">Подключение…</p>
+        <div class="pin-pad" aria-label="Цифровая клавиатура"><button type="button" disabled data-key="1" aria-label="1">1</button><button type="button" disabled data-key="2" aria-label="2">2</button><button type="button" disabled data-key="3" aria-label="3">3</button><button type="button" disabled data-key="4" aria-label="4">4</button><button type="button" disabled data-key="5" aria-label="5">5</button><button type="button" disabled data-key="6" aria-label="6">6</button><button type="button" disabled data-key="7" aria-label="7">7</button><button type="button" disabled data-key="8" aria-label="8">8</button><button type="button" disabled data-key="9" aria-label="9">9</button><button type="button" disabled data-key="clear" aria-label="Очистить">Сброс</button><button type="button" disabled data-key="0" aria-label="0">0</button><button type="button" disabled data-key="back" aria-label="Удалить цифру">⌫</button></div>
       </form>
     </section>
 
@@ -112,9 +140,11 @@
         <h2>Заявки кандидатов</h2>
         <button class="secondary" id="logout" type="button">Выйти</button>
       </div>
-      <div class="stats noprint" id="stats"></div>
+      <nav class="hr-tabs noprint" id="hrTabs" aria-label="Разделы HR"><button type="button" data-tab="0" aria-pressed="true">Главная</button><button type="button" data-tab="1" aria-pressed="false">Кандидаты</button><button type="button" data-tab="2" aria-pressed="false">Собеседования</button><button type="button" data-tab="3" aria-pressed="false">Обучение</button><button type="button" data-tab="4" aria-pressed="false">Вакансии</button><button type="button" data-tab="5" aria-pressed="false">Архив</button><button type="button" data-tab="6" aria-pressed="false">Настройки</button></nav><div class="stats noprint" id="stats"></div>
+      <section id="jobsPanel" class="card" hidden><h2>Вакансии</h2><p>Создавай, редактируй и закрывай вакансии.</p><form id="jobForm" class="job-editor"><label>Название<input name="title" required maxlength="100"></label><label>Оплата<input name="salary" maxlength="150"></label><label>График<input name="schedule" maxlength="150"></label><label>Адрес<input name="address" maxlength="200"></label><label class="wide">Требования<textarea name="requirements" maxlength="1000"></textarea></label><label class="wide">Обязанности<textarea name="description" maxlength="1500"></textarea></label><label class="wide"><input type="checkbox" name="published" style="display:inline;width:auto"> Опубликовать</label><button type="submit">Сохранить</button><button type="button" class="secondary" id="newJob">Новая вакансия</button></form><p id="jobStatus" role="status"></p><div id="hrJobs"></div></section>
+      <section id="settingsPanel" class="card" hidden><h2>Настройки</h2><p>Автоматическая блокировка через 10 минут бездействия. Код доступа управляется на сервере Firebase.</p></section>
 
-      <div class="workspace-grid">
+      <div class="workspace-grid" id="candidatePanel">
         <section class="card noprint" aria-label="Список заявок">
           <p class="note" id="dataMode">Подключение к базе данных</p>
           <div id="importBox" hidden></div>
@@ -478,8 +508,8 @@
   <script type="module">
     if (LIVE) {
       const {auth,db,ready}=await import('./firebase.js');
-      const {ref,onValue,runTransaction,serverTimestamp}=await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js');
-      const {signInWithEmailAndPassword,signOut}=await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js');
+      const {ref,onValue,runTransaction,serverTimestamp,get,set,update,push}=await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js');
+      const {signInWithCustomToken,signInWithEmailAndPassword,signOut}=await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js');
       const root = 'vacancies/applications';
       let unsubscribe;
 
@@ -494,30 +524,57 @@
       });
       el('dataMode').textContent = 'Заявки из Realtime Database. Доступ только сотрудникам с ролью HR.';
       el('importBox').hidden = true;
-      el('loginHelp').hidden = true;
-      form.innerHTML = '<label for="hrEmail">Email сотрудника HR</label><input id="hrEmail" type="email" required autocomplete="username"><label for="hrPassword">Пароль</label><input id="hrPassword" type="password" required autocomplete="current-password"><button>Войти</button><p id="pinError" role="status"></p>';
+
+      const {getFunctions,httpsCallable}=await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js');
       await ready;
-      form.onsubmit = async event => {
-        event.preventDefault();
-        try {
-          const { user } = await signInWithEmailAndPassword(auth, el('hrEmail').value, el('hrPassword').value);
-          const token = await user.getIdTokenResult(true);
-          if (token.claims.hr !== true) {
-            await signOut(auth);
-            throw new Error('Нет роли HR');
-          }
-          el('hrPassword').value = '';
-          showWorkspace();
-          touch();
-          unsubscribe = onValue(ref(db, root), snap => {
-            const id = current?.id;
-            apps = Object.entries(snap.val() || {}).map(([appId, values]) => ({ ...values, id: appId }));
-            refresh(id);
-          }, err => { el('status').textContent = 'Нет доступа к заявкам: ' + err.message; });
-        } catch (err) {
-          el('pinError').textContent = err.message;
+      const buttons=[...form.querySelectorAll('[data-key]')], dots=[...el('pinDots').children], feedback=el('pinFeedback');
+      let pin='', checking=false, connected=false, lockedUntil=0, jobOff, jobs={}, editingJob=null;
+      const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+      function draw(mode='',message='Введи шестизначный код'){
+        dots.forEach((dot,i)=>dot.classList.toggle('filled',i<pin.length));
+        el('pinDisplay').setAttribute('aria-label','Введено '+pin.length+' из 6 цифр');
+        el('pinDots').hidden=Boolean(mode);feedback.hidden=!mode;feedback.className=mode;
+        feedback.textContent=mode==='ok'?'✓':mode==='bad'?'×':'';
+        el('pinError').textContent=message;buttons.forEach(b=>b.disabled=checking||!connected||Date.now()<lockedUntil);
+      }
+      onValue(ref(db,'.info/connected'),snap=>{connected=snap.val()===true;if(!checking&&!el('login').hidden)draw('',connected?'Введи шестизначный код':'Нет соединения с Firebase');});
+      function key(value){if(checking||!connected||Date.now()<lockedUntil||el('login').hidden)return;if(value==='clear')pin='';else if(value==='back')pin=pin.slice(0,-1);else if(/^\\d$/.test(value)&&pin.length<6)pin+=value;draw();if(pin.length===6)verify();}
+      buttons.forEach(b=>b.onclick=()=>key(b.dataset.key));
+      form.onsubmit=e=>e.preventDefault();
+      document.addEventListener('keydown',e=>{if(el('login').hidden)return;if(/^\\d$/.test(e.key)||['Backspace','Escape','Delete'].includes(e.key)){e.preventDefault();key(e.key==='Backspace'?'back':e.key==='Escape'||e.key==='Delete'?'clear':e.key);}});
+      async function verify(){
+        checking=true;const code=pin;pin='';draw('loading','Проверяем код…');
+        try{
+          // The PIN is verified by Firebase, never by browser-side comparisons.
+          // Existing projects may expose a public HR account identifier; otherwise use a callable.
+          let email=null;
+          try{const snap=await get(ref(db,'vacancies/settings/hrLoginEmail'));if(typeof snap.val()==='string')email=snap.val();}catch{}
+          let credential;
+          if(email){credential=await signInWithEmailAndPassword(auth,email,code);}
+          else{const response=await httpsCallable(getFunctions(auth.app,'us-central1'),'hrPinLogin',{timeout:15000})({pin:code});if(typeof response.data?.token!=='string')throw new Error('hr-auth-not-configured');credential=await signInWithCustomToken(auth,response.data.token);}
+          const token=await credential.user.getIdTokenResult(true);
+          if(token.claims.hr!==true)throw new Error('hr-role-required');
+          await get(ref(db,root));
+          draw('ok','Доступ разрешён');await delay(450);el('login').classList.add('leaving');await delay(320);
+          showWorkspace();el('login').classList.remove('leaving');el('workspace').classList.add('entering');touch();
+          unsubscribe=onValue(ref(db,root),snap=>{const id=current?.id;apps=Object.entries(snap.val()||{}).map(([appId,values])=>({...values,id:appId}));refresh(id);},()=>{el('status').textContent='Нет доступа к заявкам.';});
+          jobOff=onValue(ref(db,'vacancies/jobs'),snap=>{jobs=snap.val()||{};renderJobs();},()=>{el('jobStatus').textContent='Нет доступа к вакансиям.';});
+        }catch(err){
+          if(auth.currentUser)await signOut(auth).catch(()=>{});
+          const rate=/too-many-requests|resource-exhausted/.test(err.code||'');
+          const network=/network|unavailable|deadline/.test(err.code||'');
+          const invalid=/invalid-credential|wrong-password|user-not-found|unauthenticated/.test(err.code||'');
+          if(rate)lockedUntil=Date.now()+30000;
+          draw('bad',rate?'Слишком много попыток. Подожди 30 секунд.':invalid?'Неверный код':network?'Сервис входа недоступен. Проверь подключение.':'Вход не настроен или нет доступа HR.');
+          el('login').classList.add('shake');await delay(950);el('login').classList.remove('shake');checking=false;draw('',rate?'Повтори через 30 секунд.':'Введи код ещё раз');if(rate)setTimeout(()=>{if(!checking&&!el('login').hidden)draw();},30000);return;
         }
-      };
+        checking=false;
+      }
+      function renderJobs(){const list=el('hrJobs');list.replaceChildren();for(const [id,job] of Object.entries(jobs)){if(!job||typeof job.title!=='string')continue;const row=document.createElement('div');row.className='hr-job';const text=document.createElement('span');text.textContent=job.title+' · '+(job.published?'Открыта':'Закрыта');const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Редактировать';edit.onclick=()=>{editingJob=id;const f=el('jobForm');for(const k of ['title','salary','schedule','address','requirements','description'])f.elements[k].value=job[k]||'';f.elements.published.checked=job.published===true;f.scrollIntoView({block:'start',behavior:'smooth'});};row.append(text,edit);list.append(row);}if(!list.children.length)list.textContent='Вакансий пока нет.';}
+      el('newJob').onclick=()=>{editingJob=null;el('jobForm').reset();};
+      el('jobForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('[type=submit]');b.disabled=true;try{const data=Object.fromEntries(new FormData(f));data.published=f.elements.published.checked;data.updatedAt=serverTimestamp();if(editingJob)await update(ref(db,'vacancies/jobs/'+editingJob),data);else await set(push(ref(db,'vacancies/jobs')),{...data,createdAt:serverTimestamp()});el('jobStatus').textContent='Вакансия сохранена.';el('newJob').click();}catch{el('jobStatus').textContent='Не удалось сохранить вакансию. Проверь доступ и соединение.';}finally{b.disabled=false;}};
+      el('hrTabs').onclick=e=>{const button=e.target.closest('[data-tab]');if(!button)return;const tab=Number(button.dataset.tab);for(const b of el('hrTabs').children)b.setAttribute('aria-pressed',String(b===button));el('candidatePanel').hidden=tab===4||tab===6;el('stats').hidden=tab===4||tab===6;el('jobsPanel').hidden=tab!==4;el('settingsPanel').hidden=tab!==6;el('filter').value=tab===2?SCHEDULED:tab===3?TRAINING:tab===5?REJECTED:'Все';render();};
+      draw('',connected?'Введи шестизначный код':'Подключение…');
       saveChange = async (previous, action, interview) => {
         const result = await runTransaction(ref(db, root + '/' + previous.id), app => {
           const patch = app && patchFor(app, previous, action, interview);
@@ -531,9 +588,8 @@
       for(const event of ["pointerdown","keydown"])document.addEventListener(event,touch);
       el('logout').onclick = async () => {
         clearTimeout(idle);
-        unsubscribe?.();
-        closeWorkspace();
-        await signOut(auth);
+        unsubscribe?.();jobOff?.();jobs={};editingJob=null;el('jobForm').reset();el('hrJobs').replaceChildren();el('hrTabs').children[0].click();
+        closeWorkspace();pin='';checking=false;await signOut(auth);draw();
       };
     }
   </script>

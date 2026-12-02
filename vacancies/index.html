@@ -6,15 +6,15 @@
   <meta name="description" content="Вакансии COFFEEMAN: анкета кандидата, согласие родителя и порядок собеседования.">
   <title>Работа в COFFEEMAN</title>
   <link rel="stylesheet" href="illustrations.css">
-  <link rel="stylesheet" href="candidate.css">
-  <script type="module" src="candidate.js?v=3"></script>
+  <link rel="stylesheet" href="candidate.css?v=4">
+  <script type="module" src="candidate.js?v=4"></script>
 </head>
 <body>
   <div class="site">
     <nav class="topbar" aria-label="Навигация по странице">
       <a class="brand" href="./">COFFEEMAN<span aria-hidden="true">.</span></a>
       <div class="nav-links">
-        <a href="#process">Этапы отбора</a>
+        <a href="#jobs">Вакансии</a><a href="#process">Этапы отбора</a>
         <a href="consent.html">Родителям</a>
       </div>
     </nav>
@@ -25,13 +25,13 @@
           <p class="eyebrow">Вакансии COFFEEMAN</p>
           <h1>Стань частью команды</h1>
           <p class="hero-description">Хочешь готовить кофе или встречать гостей? Расскажи о себе, своём опыте и удобном графике.</p>
-          <a class="button" href="#form">Заполнить анкету <span aria-hidden="true">↓</span></a>
+          <a class="button" href="#jobs">Выбрать вакансию <span aria-hidden="true">↓</span></a>
         </div>
         <img class="recruitment-art hero-art" src="assets/recruitment-team.jpg" width="1254" height="1254"
           alt="Команда COFFEEMAN в синих фартуках" fetchpriority="high">
       </header>
 
-      <section class="process" id="jobs"><h2>Открытые вакансии</h2><div id="jobList" class="job-grid" aria-live="polite">Загрузка…</div></section><section class="process" id="process" aria-labelledby="process-title">
+      <section class="benefits" aria-label="О команде"><article><span>01</span><h3>Работа в команде</h3><p>Общайся с гостями и развивай навыки сервиса.</p></article><article><span>02</span><h3>Обучение</h3><p>Знакомство с рабочими процессами после отбора.</p></article><article><span>03</span><h3>График</h3><p>Обсуди удобное время работы на собеседовании.</p></article></section><section class="process" id="jobs"><p class="eyebrow">Карьера в COFFEEMAN</p><h2>Открытые вакансии</h2><div id="jobList" class="job-grid" aria-live="polite">Загрузка…</div><p class="hint" id="connectionStatus" aria-live="polite"></p></section><section class="process" id="process" aria-labelledby="process-title">
         <h2 id="process-title">От анкеты до обучения</h2>
         <div class="process-layout">
           <ol class="steps">
@@ -88,13 +88,13 @@
               </div>
               <div class="field-wide">
                 <label for="contact">Номер телефона</label>
-                <input id="contact" name="contact" type="tel" autocomplete="tel" maxlength="120" required aria-describedby="contact-hint">
+                <input id="contact" name="contact" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" pattern="[+0-9()\s\-]{7,24}" required aria-describedby="contact-hint">
                 <p class="hint" id="contact-hint">Укажи номер, по которому с тобой можно связаться.</p>
               </div>
             </div>
           </section>
 
-          <section class="card" aria-labelledby="schedule-title">
+          <section class="card" aria-labelledby="schedule-title" hidden>
             <h3 id="schedule-title">Учёба и график</h3>
             <div class="fields">
               <div>
@@ -141,7 +141,7 @@
             <p class="notice" id="paper-box" hidden>После согласования условий попроси родителя заполнить и подписать бланк. Возьми бумажный экземпляр на устное собеседование и передай его администратору.</p>
           </section>
 
-          <section class="card submit-card">
+          <section class="card submit-card" hidden>
             <label class="confirmation"><input type="checkbox" required> <span id="confirmation-text">Согласен на обработку данных для рассмотрения моей анкеты и связи со мной.</span></label>
             <button class="button" type="submit" disabled hidden>Отправить анкету <span aria-hidden="true">→</span></button>
             <p id="status" role="status"></p>
